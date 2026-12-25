@@ -415,17 +415,14 @@ class NothingIsStoredTestCase(TestCase):
                          len(get_needle_plot_data(self.experiment.id)))
 
     def test_the_plot_and_the_overview_counts_agree(self):
-        """They are rendered on one page and used to be two caches that could fall out of
-        step -- one refreshed by its reader, the other not. Two queries over the same rows
-        now, so the agreement is structural; this is what would catch either half growing a
-        cache again."""
-        from mutint_stats.util import get_experiment_summary
-
-        summary = get_experiment_summary(self.experiment.id)
+        """The needles and the bar's N are drawn on one page from the same rows, so this
+        catches either half growing a cache or a rule of its own."""
+        self.client.force_login(self.experiment.project.user)
         needle = get_needle_plot_data(self.experiment.id)
+        page = self.client.get("/stats/?experiment_id=%d" % self.experiment.id)
 
-        self.assertEqual(sum(summary.call_type_counts.values()),
-                         len(needle))
+        self.assertTrue(needle)
+        self.assertEqual(page.context["count_bar"]["n"], len(needle))
 
 
 class PanelRegistrationTestCase(TestCase):
