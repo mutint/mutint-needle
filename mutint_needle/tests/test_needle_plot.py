@@ -33,7 +33,7 @@ from mutint_import.tests import breseq_fixture
 from mutint_sample.tests.second_caller import SecondCallerMixin
 from mutint_sample.models import (ReferenceSequences, Mutation, MutationCall,
                               Sample)
-from mutint_needle.util import get_needle_plot_data, needle_plot_axis
+from mutint_needle.util import KINDS, get_needle_plot_data, needle_details, needle_legend, needle_plot_axis
 
 
 class NeedlePlotTestCase(TestCase):
@@ -88,7 +88,9 @@ class NeedlePlotTestCase(TestCase):
                                 genes=fields.get("ignored_genes"))
 
     def _needles(self):
-        return get_needle_plot_data(self.experiment.id)
+        """What is drawn; the ids beside it are `needle_details`'s, tested on their own."""
+        return [{key: point[key] for key in ("coord", "category", "value")}
+                for point in get_needle_plot_data(self.experiment.id)]
 
     # ---- the shape -------------------------------------------------------------------
     def test_one_needle_per_call(self):
@@ -98,8 +100,8 @@ class NeedlePlotTestCase(TestCase):
         self._observe(self.first, shared)
         self._observe(self.second, shared)
 
-        self.assertEqual([{'coord': '150', 'category': 'SNP', 'value': 1},
-                          {'coord': '150', 'category': 'SNP', 'value': 1}],
+        self.assertEqual([{'coord': '150', 'category': 'square', 'value': 1},
+                          {'coord': '150', 'category': 'square', 'value': 1}],
                          self._needles())
 
     def test_the_coordinate_is_a_string(self):
@@ -107,7 +109,45 @@ class NeedlePlotTestCase(TestCase):
         and the plot's axis handling depends on it."""
         self._observe(self.first, self._mutation("DEL", 4321, gene="araB"))
 
-        self.assertEqual([{'coord': '4321', 'category': 'DEL', 'value': 1}], self._needles())
+        self.assertEqual([{'coord': '4321', 'category': 'triangle', 'value': 1}], self._needles())
+
+    def test_a_multibase_substitution_is_not_a_gene_conversion(self):
+        """Both are parallelograms; the color and the words are what tell them apart. A SUB
+        that changes the length is an insertion or a deletion, which needs its record."""
+        def sub(position, size, new_seq):
+            mutation = self._mutation("SUB", position, gene="thrA")
+            mutation.supplemental_data = Mutation.genome_diff_container(
+                {"size": size, "new_seq": new_seq})
+            mutation.save()
+            return mutation
+
+        for mutation in (sub(100, "2", "AC"), sub(200, "5", "A"),
+                         self._mutation("CON", 300, gene="thrA")):
+            self._observe(self.first, mutation)
+
+        needles = self._needles()
+        self.assertEqual({"100": "multibase", "200": "triangle", "300": "parallelogram"},
+                         {n["coord"]: n["category"] for n in needles})
+        self.assertNotEqual(KINDS["multibase"]["color"], KINDS["parallelogram"]["color"])
+        # Only what is there, in the glyphs' order.
+        self.assertEqual([("triangle", 1), ("multibase", 1), ("parallelogram", 1)],
+                         [(e["key"], e["n"]) for e in needle_legend(needles)])
+
+    def test_every_needle_can_be_described(self):
+        """The box looks both ids up in the details, and a miss would be an empty box."""
+        deletion = self._mutation("DEL", 100, gene="x" * 5000)
+        Mutation.objects.filter(pk=deletion.pk).update(end_position=None, feature_length=50)
+        self._observe(self.first, deletion, frequency="0.2500")
+        self._observe(self.second, deletion)
+
+        data = get_needle_plot_data(self.experiment.id)
+        details = needle_details(self.experiment.id, data)
+
+        self.assertEqual([0.25, 1.0], [point["frequency"] for point in data])
+        self.assertEqual({self.first.id, self.second.id}, set(details["samples"]))
+        mutation = details["mutations"][deletion.pk]
+        self.assertEqual((100, 149), (mutation["start"], mutation["end"]))
+        self.assertLess(len(mutation["gene"]), 200)
 
     def test_the_order_is_the_sample_order(self):
         """ALE 1's needle before ALE 2's, whatever order the rows were created in."""

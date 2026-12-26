@@ -6,7 +6,9 @@ applies it, and for the same reason: `util` is two queries over core's models, a
 the one place that knows a panel is rendered from a URL.
 """
 
-from mutint_needle.util import get_needle_plot_data, needle_plot_axis
+from mutint_needle.util import (
+    get_needle_plot_data, needle_details, needle_legend, needle_plot_axis,
+)
 
 
 def needle_panel_context(experiment, request):
@@ -23,6 +25,7 @@ def needle_panel_context(experiment, request):
     from mutint_sample.views.common import get_population, get_treatment
 
     axis = needle_plot_axis(experiment.id, request.GET.get("contig"))
+    data = get_needle_plot_data(experiment.id, axis["contig"])
     return {
         "experiment_id": experiment.id,
         "population": get_population(request),
@@ -31,5 +34,7 @@ def needle_panel_context(experiment, request):
         # Handed to the page through `json_script`, not as a Python repr interpolated into a
         # JS literal -- which is what `mark_safe(list(...))` was, and which only worked
         # because a repr of this particular shape happens to be valid JavaScript.
-        "needle_plot_data": list(get_needle_plot_data(experiment.id, axis["contig"])),
+        "needle_plot_data": data,
+        "needle_legend": needle_legend(data),
+        "needle_details": needle_details(experiment.id, data),
     }

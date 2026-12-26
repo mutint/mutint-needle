@@ -35,6 +35,24 @@
     </div>
 {% endif %}
 
+<link rel="stylesheet" href="{% static "mutint_needle/needle.css" %}?v={{ asset_version }}">
+{% include "glyphs/sprite.html" %}
+{% comment %} The legend is the page's rather than the library's, which drew its own inside the
+   plot, over the needles. Each entry is a button: pressing it hides that kind's needles. The
+   script rewrites the counts while a range of the axis is selected. {% endcomment %}
+{% if needle_legend %}
+<div class="needle-legend" id="needle-legend">
+    {% for entry in needle_legend %}
+        <button type="button" class="needle-legend-entry" data-kind="{{ entry.key }}" aria-pressed="true"
+                title="Show or hide these mutations"><svg class="needle-glyph" style="fill: {{ entry.color }}" aria-hidden="true"><use href="#glyph-{{ entry.glyph }}"/></svg> {{ entry.words }}: <span data-role="count">{{ entry.n }}</span></button>
+    {% endfor %}
+</div>
+{% endif %}
+
+<p class="needle-selection" id="needle-selection"></p>
+
+<div class="needle-panel" id="needle-panel">
+<div class="needle-tip" id="needle-tip" hidden></div>
 <div class="row">
     <div id="plot">
         {% comment %} Vendored, like everything else the browser loads -- a deployment works
@@ -43,7 +61,6 @@
         <script src="{% static "mutint_needle/muts-needle-plot/build/muts-needle-plot.js" %}"></script>
         <script src="{% static "mutint_needle/muts-needle-plot/src/js/dependencies/d3.js" %}"></script>
         <script src="{% static "mutint_needle/muts-needle-plot/src/js/dependencies/underscore.js" %}"></script>
-        <script src="{% static "mutint_needle/muts-needle-plot/src/js/d3-svg-legend.js" %}"></script>
         <link type="text/css" rel="stylesheet" href="{% static "mutint_needle/muts-needle-plot/build/muts-needle-plot.css" %}">
         {% comment %} `?v=` on this component's own file only. Everything above carries its
            version in its path already, so a release cannot serve half of one and half of
@@ -52,11 +69,16 @@
         <script type="text/javascript" src="{% static "mutint_needle/muts_needle_plot.js" %}?v={{ asset_version }}"></script>
         {{ needle_plot_data|json_script:"needle-plot-data" }}
         {{ needle_axis|json_script:"needle-plot-axis" }}
+        {{ needle_legend|json_script:"needle-plot-legend" }}
+        {{ needle_details|json_script:"needle-plot-details" }}
         <script type="text/javascript">
             NEEDLE_PLOT.init(
                 JSON.parse(document.getElementById("needle-plot-data").textContent),
-                JSON.parse(document.getElementById("needle-plot-axis").textContent));
+                JSON.parse(document.getElementById("needle-plot-axis").textContent),
+                JSON.parse(document.getElementById("needle-plot-legend").textContent),
+                JSON.parse(document.getElementById("needle-plot-details").textContent));
             NEEDLE_PLOT.create_muts_needle_plot();
         </script>
     </div>
+</div>
 </div>

@@ -1,9 +1,20 @@
 # The needle plot
 
 One needle per mutation call, drawn along the axis of one of the reference's sequences and
-colored by mutation type. It sits on an experiment's Overview page (`/stats`), under the
+topped with the symbol and color of its kind of mutation. It sits on an experiment's Overview page (`/stats`), under the
 counts and the sample table, and it is drawn from the mutations as they stand — there is
 nothing stored to keep current, so it cannot disagree with the tables beside it.
+
+## Symbols and colors
+
+Each needle's head is the symbol the Recurrent and Genome pages draw for that kind of mutation,
+in the color the Counts page and the Overview's bar give it. The legend above the plot lists
+the kinds present on this sequence, with the number of calls of each. Click one to hide its
+needles; the ones stacked above them drop into place. Click again to bring them back. Drag across the plot to select a range: the range is
+written under the legend, which then counts only the needles in it.
+
+Point at a needle for the mutation, its position, gene and product, and the sample it was
+called in. Click the needle to keep that box open; click elsewhere, or press Escape, to close it.
 
 ## It draws one sequence at a time
 

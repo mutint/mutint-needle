@@ -33,7 +33,8 @@ plot. The line is `var self = this;` now, as the library's other methods already
 the hash above is of the patched file. Upgrading the library must carry the patch, or check
 that upstream fixed it.
 
-Four files are vendored and not loaded: `src/js/MutsNeedlePlot.js` and
+Five files are vendored and not loaded: `src/js/d3-svg-legend.js` drew the library's own legend,
+which `muts_needle_plot.js` replaces with the panel's; `src/js/MutsNeedlePlot.js` and
 `src/css/muts-needle-plot.css` are the sources of the two `build/` files, `d3.min.js` is the
 minified twin of the `d3.js` that is loaded, and `README.md` is what says where any of this
 came from. They are kept because with no version recorded, the tree as it stands is the only

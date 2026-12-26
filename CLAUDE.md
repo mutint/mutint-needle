@@ -81,6 +81,26 @@ with every mutation in the leftmost pixel. On a 4.6 Mb one the visible ticks are
 because d3 rounds that domain up to 5,000,000 anyway — the fix is invisible exactly where the
 old constant happened to be right.
 
+## Heads are core's glyphs, and the legend is the page's
+
+A needle's head is its mutation's glyph (`mutint_common/glyphs.py`, `glyphs/sprite.html`) in the
+color of its count-plot category (`BAR_CATEGORIES`), which is what the Overview's own bar on the
+same page uses -- not mutint-genome's palette, which is that plugin's and follows the LTEE
+figure. `util.KINDS` joins the two. The parallelogram is the one glyph with two categories, so
+a multibase substitution is a kind of its own (`multibase`). `category` in the data is a kind.
+
+The vendored library draws only circles, and its legend inside the plot on top of the needles.
+`muts_needle_plot.js` replaces both from outside, so the library needs no further patch: it
+stubs `drawLegend` and the `verticalLegend` global the range selection redraws through, and
+swaps each circle for a copy of the glyph's shape, keeping the `needle-head` class and the d3
+datum that the selection reads. `place` stacks the needles itself, so hiding a kind removes its
+lines and heads and lowers whatever stood on them.
+
+The box over a needle is the panel's too (`needle_details`, `connectBox`), with the fields and
+the look of mutint-genome's; plugins do not import each other, so it is a copy to keep in step.
+A press on a head is taken in the capture phase, or the library starts selecting a range. Its
+two floating boxes are not used: a selected range is written under the legend. The legend is HTML in `panel.html`, above the plot.
+
 ## Nothing is stored
 
 `get_needle_plot_data` was `mutint_stats.StaticData`, a JSON blob kept current by a registered

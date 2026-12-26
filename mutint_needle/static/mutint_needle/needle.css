@@ -1,0 +1,25 @@
+/* The needle plot's legend, above the plot, and its glyph heads. */
+
+.needle-legend { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 8px 0; }
+.needle-legend-entry { background: none; border: 0; padding: 0; white-space: nowrap; }
+.needle-legend-entry[aria-pressed="false"] { opacity: 0.35; }
+.needle-glyph {
+    width: 14px; height: 14px; vertical-align: middle; overflow: visible;
+    stroke: #333; stroke-width: 1;
+}
+/* The library's own rule draws a selected head with a 4px outline, which hides a glyph. */
+.needle-head.selected { stroke-width: 2; }
+.needle-head { cursor: pointer; }
+.needle-head.pinned { stroke-width: 2.5; }
+/* Its line is kept when empty, or the plot would move under the pointer mid-drag. */
+.needle-selection { margin: 0 0 4px; min-height: 20px; line-height: 20px; font-weight: bold; }
+/* The box over a needle: mutint-genome's, so a mutation reads the same on both plots. */
+.needle-panel { position: relative; }
+.needle-tip {
+    position: absolute; z-index: 20; pointer-events: none; max-width: 320px;
+    background: #fff; border: 1px solid #999; border-radius: 4px; box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+    padding: 6px 8px; font-size: 12px; line-height: 1.4; overflow-wrap: anywhere;
+}
+.needle-tip[hidden] { display: none; }
+.needle-tip.pinned { pointer-events: auto; }
+.needle-tip-head { font-weight: bold; }
