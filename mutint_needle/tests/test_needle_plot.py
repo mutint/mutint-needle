@@ -30,6 +30,7 @@ from mutint_experiment.models import (
 )
 from mutint_import import breseq_folder
 from mutint_import.tests import breseq_fixture
+from mutint_sample.tests.second_caller import SecondCallerMixin
 from mutint_sample.models import (ReferenceSequences, Mutation, MutationCall,
                               Sample)
 from mutint_needle.util import get_needle_plot_data, needle_plot_axis
@@ -448,3 +449,18 @@ class PanelRegistrationTestCase(TestCase):
         from django.template.loader import get_template
 
         self.assertTrue(get_template("needle/panel.html"))
+
+
+class SecondCallerTestCase(SecondCallerMixin, TestCase):
+    setUp = NeedlePlotTestCase.setUp
+    _sample = NeedlePlotTestCase._sample
+
+    def answers(self):
+        if not MutationCall.objects.exists():
+            for position, sample in ((100, self.first), (100, self.second), (200, self.first)):
+                mutation, _ = Mutation.objects.get_or_create(
+                    experiment=self.experiment, mutation_type="SNP", start_position=position,
+                    sequence_change="A>T", gene="thrA")
+                MutationCall.objects.create(sample=sample, mutation=mutation, present=True,
+                                            frequency=1.0)
+        return get_needle_plot_data(self.experiment.id)
